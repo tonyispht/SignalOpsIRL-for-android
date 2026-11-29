@@ -228,6 +228,7 @@ private data class Picked(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AlertEffects.init(this)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
@@ -1586,7 +1587,7 @@ fun App(store: Store) {
                         GroupLabel("ALERT")
                         SettingToggle(
                             "SOUND", sound,
-                            hint = "THE SOUND FOR TARGET AND OTHER FULL ALERTS. TAP ONE BELOW TO HEAR IT."
+                            hint = "THE SOUND FOR TARGET AND OTHER FULL ALERTS. TAP ONE BELOW TO HEAR IT. WITH HEADPHONES CONNECTED IT PLAYS IN THE HEADPHONES ONLY, AT MEDIA VOLUME."
                         ) { sound = !sound; store.soundOn = sound }
                         Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp)) {
                             ChipRow(

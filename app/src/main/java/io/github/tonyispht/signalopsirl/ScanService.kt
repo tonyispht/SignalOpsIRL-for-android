@@ -205,6 +205,7 @@ class ScanService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        AlertEffects.init(this)
         store = Store(this)
         Hidden.load(store)
         Game.init(this)
