@@ -2,6 +2,8 @@ package io.github.tonyispht.signalopsirl
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.media.AudioFormat
 import android.media.AudioTrack
 import android.os.Build
@@ -16,6 +18,28 @@ import kotlin.math.sin
 object AlertEffects {
     private const val RATE = 44100
     private val handler = Handler(Looper.getMainLooper())
+
+    @Volatile private var audio: AudioManager? = null
+
+    /** Call once from the app and the scan service so the alert can see which audio outputs are connected. */
+    fun init(ctx: Context) {
+        if (audio == null) audio = ctx.applicationContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+    }
+
+    /** Output types that count as "headphones": wired, USB and Bluetooth headsets/earbuds, and hearing aids. */
+    private val HEADPHONE_TYPES: Set<Int> = buildSet {
+        add(AudioDeviceInfo.TYPE_WIRED_HEADPHONES)
+        add(AudioDeviceInfo.TYPE_WIRED_HEADSET)
+        add(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP)
+        add(AudioDeviceInfo.TYPE_USB_HEADSET)
+        if (Build.VERSION.SDK_INT >= 28) add(AudioDeviceInfo.TYPE_HEARING_AID)
+        if (Build.VERSION.SDK_INT >= 31) add(AudioDeviceInfo.TYPE_BLE_HEADSET)
+    }
+
+    /** The first connected headphone output, or null when the phone speaker is the only way out. */
+    fun connectedHeadphones(): AudioDeviceInfo? = runCatching {
+        audio?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)?.firstOrNull { it.type in HEADPHONE_TYPES }
+    }.getOrNull()
 
     // Three rising beeps, synthesized so no audio asset is needed.
     private val pcm: ShortArray by lazy {
@@ -148,14 +172,19 @@ object AlertEffects {
         return normalized(out, 0.9)
     }
 
-    /** Plays the target alert sound [type] (index into [ALERT_SOUND_NAMES]). */
+    /**
+     * Plays the target alert sound [type] (index into [ALERT_SOUND_NAMES]).
+     * Normally it plays as an alarm, which Android also sends to the phone speaker so it is never missed. When headphones
+     * are connected it plays as media instead, sent to the headphones only, so the phone itself stays quiet.
+     */
     fun playSound(type: Int = 0) {
         val data = alertSoundPcm(type.coerceIn(0, ALERT_SOUND_NAMES.lastIndex))
+        val phones = connectedHeadphones()
         try {
             val track = AudioTrack.Builder()
                 .setAudioAttributes(
                     AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setUsage(if (phones != null) AudioAttributes.USAGE_MEDIA else AudioAttributes.USAGE_ALARM)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                         .build()
                 )
@@ -169,6 +198,7 @@ object AlertEffects {
                 .setBufferSizeInBytes(data.size * 2)
                 .setTransferMode(AudioTrack.MODE_STATIC)
                 .build()
+            if (phones != null) runCatching { track.setPreferredDevice(phones) }
             track.write(data, 0, data.size)
             track.play()
             val ms = data.size * 1000L / RATE + 300

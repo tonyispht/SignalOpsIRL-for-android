@@ -335,6 +335,7 @@ Tap it for the **DAILY** tab of the profile.
   for the DAILY tab.
 
 ## Alert sounds
+With headphones connected (wired, USB, Bluetooth earbuds or hearing aids) the alert plays in the headphones only, at media volume, so the phone speaker stays quiet. Without headphones it plays as an alarm, at alarm volume.
 **Settings > ALERT** has a row of sounds for target (and other full) alerts: BEEPS (the original), POLICE CHIRP (two quick siren yelps),
 SIREN WAIL, KLAXON and RAPID PULSE. Tap one to hear it; it is also what TEST ALERT plays. All sounds are synthesized, no audio files.
 

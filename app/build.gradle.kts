@@ -4,8 +4,8 @@ plugins {
 }
 
 // Bump both for every release. The release tag must be "v" + versionName (the workflow checks this).
-val appVersionCode = 200
-val appVersionName = "2.0.0"
+val appVersionCode = 201
+val appVersionName = "2.0.1"
 
 // Test builds (the workflow's manual "Run workflow" button) are numbered one below the release, so the public
 // release still installs over them through the in-app updater: e.g. 139 / "1.4.0-test.42".
